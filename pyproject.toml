@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "autoresearcher"
+name = "aidless-autoresearcher"
 version = "0.1.0"
 description = "A research pipeline in which every segment's output must clear a statistical gate before the next segment may read it."
 readme = "README.md"
