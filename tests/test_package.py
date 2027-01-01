@@ -78,3 +78,16 @@ def test_packaging_a_run_without_a_draft_is_refused(tmp_path: Path) -> None:
     (run_dir / "draft.md").unlink()
     with pytest.raises(ValueError, match="draft.md"):
         package_run(run_dir)
+
+
+def test_packaging_a_run_whose_chain_does_not_verify_is_refused(tmp_path: Path) -> None:
+    run_dir = _good_run(tmp_path)
+    ledger = run_dir / "claim_ledger.jsonl"
+    rows = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
+    edited = next(row for row in rows if row["kind"] == "claim")
+    edited["payload"]["metrics"] = {**edited["payload"]["metrics"], "score": 0.999}
+    ledger.write_text(
+        "\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="does not verify"):
+        package_run(run_dir)
