@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -111,6 +112,11 @@ def _script_runs_check(ctx: SegmentContext, name: str, declared: dict) -> dict:
     cmd = [str(element) for element in (declared.get("cmd") or [])]
     for element in cmd:
         _relative(element, what=f"script_runs cmd element for {name!r}")
+    if cmd and cmd[0] in ("python", "python3"):
+        # 子进程必须用当前解释器：PATH 里的 python 可能没装本仓依赖（如 arx git 依赖），
+        # 用裸 "python3" 会在干净 venv 里找不到模块（fixture 默认配置即此形状）。
+        # 替换放在相对路径校验之后：声明的 cmd 仍按相对路径审查，实际执行才换解释器。
+        cmd[0] = sys.executable
     if not cmd:
         return {"name": name, "kind": "script_runs", "passed": False, "detail": "empty cmd"}
     cwd = _relative(declared.get("cwd", "."), what=f"script_runs cwd for {name!r}")
