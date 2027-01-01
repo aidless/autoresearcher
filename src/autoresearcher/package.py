@@ -15,6 +15,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from arx.experiments.ledger import verify_ledger_file
+
 from autoresearcher.claim import ClaimLedger
 from autoresearcher.fingerprint import fingerprint_digest
 
@@ -49,7 +51,16 @@ def package_run(run_dir: Path, *, metadata: dict | None = None) -> Path:
 
     missing = [name for name in PACKAGED_FILES if not (run_dir / name).is_file()]
     if missing:
-        raise ValueError(f"cannot package: {', '.join(missing)} missing from {run_dir}")
+        raise ValueError(f"{', '.join(missing)} missing from {run_dir}")
+
+    # 打包前先验链：这个仓的规矩是「上游拒绝过的东西，下游没有东西可读」。
+    # 链断掉的 run 可以留在磁盘上供人调查，但不该变成一个看起来能提交的档案。
+    chain = verify_ledger_file(run_dir / "claim_ledger.jsonl")
+    if not chain["chain_valid"]:
+        raise ValueError(
+            "the claim ledger's hash chain does not verify "
+            f"(records={chain['n_records']}, tail={chain['tail_hash'][:12]})"
+        )
     metadata_bytes = (json.dumps(meta, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     archive = run_dir / ARCHIVE_NAME
