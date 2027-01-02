@@ -22,7 +22,7 @@ make check
 
 CI is `.github/workflows/ci.yml` on Python 3.12. It installs and runs `make check`. On 2026-11-16, CPython 3.12.3, after dependencies were already installed, `make check` finished in 14 seconds and pytest reported **96.14%** line coverage (906 statements, 35 missed) across **111** tests. That number is line coverage of this package, not a research score. `pr-checks.yml` only compile-checks sources. `packaging.yml` builds an sdist and a wheel on Python 3.12 and does not upload them.
 
-`pip install autoresearcher` installs a different project (PyPI `autoresearcher` 0.0.8, Eimen Hamedat). This repository has no GitHub release and no publish workflow.
+`pip install autoresearcher` installs a different project (PyPI `autoresearcher` 0.0.8, Eimen Hamedat). The repository retains a separate publishing workflow triggered manually or by a published GitHub release. A passing pull request does not publish a package.
 
 ## What the committed snapshot shows
 
